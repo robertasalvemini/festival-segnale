@@ -45,8 +45,17 @@
       </ul>
       <p class="reading-text">Festival, sedi ed eventi sono inventati per questa esercitazione. Non rappresentano un evento reale.</p>
     </section>
+
+    <section class="content-section" aria-labelledby="titolo-notizie">
+      <h2 id="titolo-notizie">Notizie da Torino</h2>
+      <p id="stato-notizie" class="stato-eventi" role="status">Caricamento delle notizie…</p>
+      <ul id="elenco-notizie" class="notizie"></ul>
+      <p class="event-place">Notizie dal feed RSS di <a href="https://www.ansa.it/piemonte/">ANSA Piemonte</a>. I contenuti appartengono ad ANSA. Il feed si aggiorna a intervalli: controlla la data per capire quanto è recente ogni notizia.</p>
+    </section>
   </main>
 
   <footer class="site-footer"><div class="container"><p>Segnale · Progetto didattico · Festival immaginario</p></div></footer>
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.5.3/papaparse.min.js"></script>
+  <script src="notizie.js"></script>
 </body>
 </html>
