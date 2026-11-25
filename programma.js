@@ -1,8 +1,8 @@
 (function () {
   'use strict';
 
-  var PERCORSO_EVENTI = 'dati/eventi.json';
-  var PERCORSO_SEDI = 'dati/sedi.json';
+  var URL_EVENTI = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQl-eXNwpkGoayKWOUdShAAGx7G616O4Ca7ZBARRHLxZX7C6aVIQhHmYs5ekgWothuVic0DgjXCnBZk/pub?gid=1086017126&single=true&output=csv';
+  var URL_SEDI = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQl-eXNwpkGoayKWOUdShAAGx7G616O4Ca7ZBARRHLxZX7C6aVIQhHmYs5ekgWothuVic0DgjXCnBZk/pub?gid=952498642&single=true&output=csv';
   var SEDE_MANCANTE = 'Sede da definire';
 
   var griglia = document.getElementById('elenco-eventi');
@@ -28,18 +28,34 @@
     stato.textContent = '';
   }
 
-  // Legge un file JSON e verifica che contenga un array.
-  function caricaJson(percorso) {
-    return fetch(percorso).then(function (risposta) {
-      if (!risposta.ok) {
-        throw new Error('Errore HTTP ' + risposta.status + ' per ' + percorso);
-      }
-      return risposta.json();
-    }).then(function (dati) {
-      if (!Array.isArray(dati)) {
-        throw new Error(percorso + ' non contiene un elenco');
-      }
-      return dati;
+  // Legge un CSV e lo restituisce come array di oggetti.
+  // Nel CSV tutto è testo: converto in numero solo i campi id e sede_id,
+  // così i confronti restano quelli che facevi con il JSON.
+  function caricaCsv(url) {
+    return new Promise(function (resolve, reject) {
+      Papa.parse(url, {
+        download: true,
+        header: true,
+        skipEmptyLines: 'greedy',
+        transformHeader: function (h) { return h.trim(); },
+        complete: function (risultato) {
+          if (!risultato.data.length || !('id' in risultato.data[0])) {
+            reject(new Error('CSV non valido: ' + url));
+            return;
+          }
+          resolve(risultato.data.map(function (riga) {
+            ['id', 'sede_id'].forEach(function (campo) {
+              if (campo in riga) {
+                var testo = String(riga[campo]).trim();
+                var numero = Number(testo);
+                riga[campo] = (testo === '' || isNaN(numero)) ? null : numero;
+              }
+            });
+            return riga;
+          }));
+        },
+        error: reject
+      });
     });
   }
 
@@ -108,15 +124,15 @@
   function avvia() {
     mostraStato('Caricamento degli appuntamenti…', false);
 
-    Promise.allSettled([caricaJson(PERCORSO_EVENTI), caricaJson(PERCORSO_SEDI)])
+    Promise.allSettled([caricaCsv(URL_EVENTI), caricaCsv(URL_SEDI)])
       .then(function (esiti) {
         var fallimenti = [];
         if (esiti[0].status === 'rejected') {
-          fallimenti.push(PERCORSO_EVENTI);
+          fallimenti.push('eventi');
           console.error(esiti[0].reason);
         }
         if (esiti[1].status === 'rejected') {
-          fallimenti.push(PERCORSO_SEDI);
+          fallimenti.push('sedi');
           console.error(esiti[1].reason);
         }
 
