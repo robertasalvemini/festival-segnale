@@ -31,3 +31,39 @@
 - **`fetch` non funziona con il doppio clic sul file:** serve un server locale (Live Preview o Live Server, oppure `python -m http.server`).
 - **Meteo fermo alle 18:15:** Open-Meteo aggiorna il dato ogni 15 minuti e la pagina lo chiedeva una sola volta. Soluzione: richiesta ripetuta ogni 15 minuti con `setInterval` e `cache: 'no-store'`, tenendo i dati precedenti se un aggiornamento fallisce.
 - **Contrasto del colore primario:** l'AI ha segnalato che `#C65C36` su bianco è poco sotto il rapporto consigliato per il testo piccolo e ha proposto `--colore-primario-scuro` come alternativa.
+
+## Sessione N.2
+
+## Che cosa ho chiesto
+
+- Spostare la sezione «Meteo a Torino adesso» da `programma.html` a `info.html`, chiarendo che è il meteo di oggi e non la previsione per il festival.
+- Convertire `eventi.json` e `sedi.json` in due file CSV con i nomi dei campi nella prima riga.
+- Far leggere a `programma.js` eventi e sedi dai due fogli Google pubblicati in CSV, con Papa Parse, tenendo uguali schede, stile e messaggi.
+- Aggiungere nella Home la sezione «Notizie da Torino» (scheda `notizie` con `IMPORTFEED`, CSV pubblicato, `notizie.js`, stile del sito).
+- Aggiornare `SCHEMA.md` perché i dati stanno nel foglio e si modificano senza commit.
+- Capire perché le notizie non cambiavano, dopo aver aggiunto uno script Apps Script a tempo.
+
+## Che cosa ho usato, modificato o scartato
+
+- **Usato**: la funzione `caricaCsv` in `programma.js` al posto di `caricaJson`, con `id` e `sede_id` convertiti in numeri; `notizie.js`; Papa Parse da CDN; il resto di `programma.js` è rimasto uguale.
+- **Scartato**: la soluzione con un file `dati-csv.js` che dirottava la `fetch`. L'AI l'aveva proposta perché non vedeva `programma.js`. Quando le ho mandato il file, ho scelto di modificarlo direttamente.
+- **Modificato**: la funzione `formattaData` di `notizie.js`, riscritta due volte (prima per il formato data del feed RSS, poi per aggiungere l'ora). Lo stile delle notizie è stato cambiato da una card per notizia a un unico riquadro, riusando classi e colori già presenti in `style.css`.
+- **Aggiornato**: `SCHEMA.md`, con gli indirizzi dei fogli, le regole per chi modifica il foglio (nomi dei campi, `id` nuovi, `data` e `orario` come testo) e la scheda `notizie`.
+
+## Come è stato verificato
+
+- Aprendo gli indirizzi dei due fogli pubblicati e confrontando intestazioni, numero di righe e valori con i dati originali.
+- Leggendo il feed ANSA per creare `notizie.csv` e, più avanti, per confrontarlo con la scheda e con il sito.
+- Controllando i miei screenshot (sezione bloccata su «Caricamento…», date in inglese, riquadro vuoto, elenco delle esecuzioni, formula con `?v=`).
+- Convertendo il numero `v=1795675350761` della formula: corrisponde al 26 novembre 2026, ore 07:42:30, cioè all'ultima esecuzione dello script. Lo script quindi riscrive la formula a ogni giro.
+- Limite: l'AI non ha potuto provare il codice nel mio browser, né vedere il foglio Google o lo script. Ogni modifica l'ho provata io.
+
+## Problemi avuti e come li ho risolti
+
+- **Sezione bloccata su «Caricamento delle notizie…»**: mancavano `notizie.js` e l'indirizzo CSV della scheda. Ho creato il file, pubblicato la scheda e inserito l'indirizzo.
+- **Data in inglese** («Sun, 22 Nov 2026…»): `formattaData` non riconosceva il formato RSS. Ho sostituito la funzione, poi aggiunto l'ora.
+- **Riquadro vuoto sotto le notizie**: era la lista ancora senza voci. Si risolve nascondendola finché è vuota (`.notizie:empty`).
+- **Attivatore senza «ultima esecuzione»**: non era ancora partito. Dopo un'ora le esecuzioni risultavano «Completata».
+- **Notizie che non cambiavano**: lo script funziona e foglio e sito mostrano le stesse cinque notizie del feed. Il feed però non ha voci più recenti del 25 novembre alle 18:56 e non è in ordine cronologico, quindi `IMPORTFEED` prende le prime cinque del feed e non le più recenti. 
+
+Per l'aggiornamento delle notizie ogni ora, ho seguito le istruzioni sul file "guida-script-notizie.pdf" senza chiedere il procedimento all'AI, usata successivamente per chiedere delle delucidazioni su come verificare l'effettivo funzionamento dello script.
