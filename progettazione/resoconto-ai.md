@@ -67,3 +67,34 @@
 - **Notizie che non cambiavano**: lo script funziona e foglio e sito mostrano le stesse cinque notizie del feed. Il feed però non ha voci più recenti del 25 novembre alle 18:56 e non è in ordine cronologico, quindi `IMPORTFEED` prende le prime cinque del feed e non le più recenti. 
 
 Per l'aggiornamento delle notizie ogni ora, ho seguito le istruzioni sul file "guida-script-notizie.pdf" senza chiedere il procedimento all'AI, usata successivamente per chiedere delle delucidazioni su come verificare l'effettivo funzionamento dello script.
+
+## Sessione N.3
+
+## Che cosa ho chiesto
+
+La prima parte dell'esercizio l'ho eseguita seguendo le indicazioni della consegna con solo piccole delucidazioni chieste all'AI.
+- Come impostare le tabelle `eventi` e `sedi` su Supabase: chiave primaria su `id` (`int8`), come correggere una tabella con la spunta Primary su tutte le colonne, come creare la chiave esterna `eventi.sede_id` → `sedi.id`.
+
+Successivamente ho chiesto:
+- Come far leggere a `programma.html` eventi e sedi da Supabase (con `supabase-js` da CDN) al posto dei fogli CSV di Google.
+- Come far generare a `info.html` galleria Swiper, schede delle sedi e (parte facoltativa) mappa Leaflet leggendo `sedi` ed `eventi`.
+- Piccoli aiuti sul CSS (spazio tra la mappa e il titolo «Le sedi e i loro appuntamenti») e su due errori comparsi durante le prove.
+
+## Che cosa ho usato, modificato o eliminato
+
+- **Usato:** la libreria `supabase-js` da CDN con un client `db`; la funzione `leggiTabella` al posto di `caricaCsv`; un unico `galleria.js` che legge `sedi` ed `eventi` una volta sola e poi crea galleria, mappa e schede; Leaflet con tile di OpenStreetMap e attribuzione; la regola `[hidden] { display: none; }` per gli elementi nascosti.
+- **Eliminato:** PapaParse e i link ai fogli CSV; la conversione manuale di `id` e `sede_id` in numero (Supabase li restituisce già come numeri); le schede e le slide scritte a mano in `info.html`; la mappa uMap (iframe) e il link «Visualizza la mappa a schermo intero».
+- **Modificato da me:** URL e chiave publishable di Supabase al posto dei segnaposto; il margine sotto la mappa con `margin-bottom`.
+- **Invariato:** schede, stile, ordinamento, messaggi di caricamento, di nessun evento e d'errore, «Sede da definire», `meteo.js`.
+
+## Come è stato verificato
+
+- L'AI non ha potuto eseguire il codice né aprire il mio progetto Supabase: ha controllato la coerenza con i file che ho incollato (`programma.js`, `info.html`, `style.css`) e con le colonne visibili negli screenshot della tabella `sedi`.
+- La verifica pratica l'ho fatta io: apertura della pagina in Live Preview, controllo della console del browser (F12) per gli errori, controllo che la mappa mostrasse l'attribuzione a OpenStreetMap e i marcatori nelle posizioni giuste.
+
+## Problemi avuti e come li ho risolti
+
+- **Chiave primaria spuntata su tutte le colonne:** togliere la spunta da tutte le colonne tranne `id` da Edit table; in alternativa, rimuovere il vincolo e ricrearlo con SQL.
+- **Avviso «Non è stato possibile leggere le tabelle eventi e sedi»:** nel codice c'erano ancora i segnaposto di `SUPABASE_URL` e `SUPABASE_KEY`proposti dall'AI; la soluzione indicata è copiare Project URL e chiave publishable da Project Settings → API. Per il caso di pagina vuota senza errori, vanno create le policy di lettura (RLS) su entrambe le tabelle.
+- **Errore 404 su «Visualizza la mappa a schermo intero»:** era un link rimasto dalla vecchia mappa uMap; con Leaflet non serve, quindi va eliminato (oppure sostituito con un link a OpenStreetMap).
+- **Poco spazio tra la mappa e il titolo:** ho provato a mettere `margin-bottom` dentro la regola `[hidden]`, ma così non aveva effetto; la correzione è stata tenere due regole separate, una per `#mappa-sedi` (con il margine) e una solo con `display: none` per gli elementi nascosti.

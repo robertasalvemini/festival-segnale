@@ -1,8 +1,12 @@
 (function () {
   'use strict';
 
-  var URL_EVENTI = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQl-eXNwpkGoayKWOUdShAAGx7G616O4Ca7ZBARRHLxZX7C6aVIQhHmYs5ekgWothuVic0DgjXCnBZk/pub?gid=1086017126&single=true&output=csv';
-  var URL_SEDI = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQl-eXNwpkGoayKWOUdShAAGx7G616O4Ca7ZBARRHLxZX7C6aVIQhHmYs5ekgWothuVic0DgjXCnBZk/pub?gid=952498642&single=true&output=csv';
+  // Da Supabase: Project Settings → API.
+  // Usa solo la chiave publishable/anon, mai la service_role.
+  var SUPABASE_URL = 'https://jifwlgquuifzkcfamzob.supabase.co';
+  var SUPABASE_KEY = 'sb_publishable_fPI15kmN0hHbiTSAhE4tzA_0_J_O_CB';
+  var db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
   var SEDE_MANCANTE = 'Sede da definire';
 
   var griglia = document.getElementById('elenco-eventi');
@@ -28,34 +32,14 @@
     stato.textContent = '';
   }
 
-  // Legge un CSV e lo restituisce come array di oggetti.
-  // Nel CSV tutto è testo: converto in numero solo i campi id e sede_id,
-  // così i confronti restano quelli che facevi con il JSON.
-  function caricaCsv(url) {
-    return new Promise(function (resolve, reject) {
-      Papa.parse(url, {
-        download: true,
-        header: true,
-        skipEmptyLines: 'greedy',
-        transformHeader: function (h) { return h.trim(); },
-        complete: function (risultato) {
-          if (!risultato.data.length || !('id' in risultato.data[0])) {
-            reject(new Error('CSV non valido: ' + url));
-            return;
-          }
-          resolve(risultato.data.map(function (riga) {
-            ['id', 'sede_id'].forEach(function (campo) {
-              if (campo in riga) {
-                var testo = String(riga[campo]).trim();
-                var numero = Number(testo);
-                riga[campo] = (testo === '' || isNaN(numero)) ? null : numero;
-              }
-            });
-            return riga;
-          }));
-        },
-        error: reject
-      });
+  // Legge una tabella di Supabase e restituisce un array di oggetti.
+  // id e sede_id arrivano già come numeri: nessuna conversione necessaria.
+  function leggiTabella(nome) {
+    return db.from(nome).select('*').then(function (risposta) {
+      if (risposta.error) {
+        throw risposta.error;
+      }
+      return risposta.data || [];
     });
   }
 
@@ -112,7 +96,8 @@
 
     // Ordine cronologico: prima per data, poi per orario.
     var ordinati = eventi.slice().sort(function (a, b) {
-      return (a.data + ' ' + a.orario).localeCompare(b.data + ' ' + b.orario);
+      return ((a.data || '') + ' ' + (a.orario || ''))
+        .localeCompare((b.data || '') + ' ' + (b.orario || ''));
     });
 
     griglia.replaceChildren.apply(
@@ -124,7 +109,7 @@
   function avvia() {
     mostraStato('Caricamento degli appuntamenti…', false);
 
-    Promise.allSettled([caricaCsv(URL_EVENTI), caricaCsv(URL_SEDI)])
+    Promise.allSettled([leggiTabella('eventi'), leggiTabella('sedi')])
       .then(function (esiti) {
         var fallimenti = [];
         if (esiti[0].status === 'rejected') {
@@ -139,7 +124,7 @@
         if (fallimenti.length > 0) {
           mostraStato(
             'Non è stato possibile leggere ' +
-            (fallimenti.length > 1 ? 'i file ' : 'il file ') +
+            (fallimenti.length > 1 ? 'le tabelle ' : 'la tabella ') +
             fallimenti.join(' e ') +
             '. Riprova più tardi.',
             true

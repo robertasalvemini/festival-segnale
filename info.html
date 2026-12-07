@@ -6,6 +6,7 @@
   <title>Info e luoghi — Segnale</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Fascinate&display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@14.4.0/swiper-bundle.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -31,72 +32,42 @@
 
     <section class="content-section colonna-centrale" aria-labelledby="titolo-galleria">
       <h2 id="titolo-galleria">Le sedi</h2>
-      <div class="swiper luoghi-swiper" aria-label="Galleria fotografica delle sedi">
-        <div class="swiper-wrapper">
-          <figure class="swiper-slide">
-            <img src="assets/luoghi/sede-centrale.jpg" alt="Edificio della sede centrale del Politecnico di Torino, visto da Corso Duca degli Abruzzi" width="1200" height="675">
-            <figcaption><strong>Officina Nord</strong> - Sede centrale, Corso Duca degli Abruzzi 24</figcaption>
-          </figure>
-          <figure class="swiper-slide">
-            <img src="assets/luoghi/politecnico-valentino.jpg" alt="Il Politecnico al Valentino, visto da Viale Mattioli" width="1200" height="675">
-            <figcaption><strong>Spazio Forma</strong> - Politecnico al Valentino, Viale Mattioli 39</figcaption>
-          </figure>
-          <figure class="swiper-slide">
-            <img src="assets/luoghi/mirafiori.jpg" alt="La sede di Mirafiori del Politecnico, in Corso Luigi Settembrini" width="1200" height="675">
-            <figcaption><strong>Cortile Comune</strong> - Sede di Mirafiori, Corso Luigi Settembrini 178</figcaption>
-          </figure>
-        </div>
+       <p id="stato-galleria" class="stato-eventi" role="status">Caricamento delle sedi…</p>
+       <div id="galleria-sedi" class="swiper luoghi-swiper" aria-label="Galleria fotografica delle sedi" hidden>
+        <div id="galleria-slide" class="swiper-wrapper"></div>
         <div class="swiper-button-prev"></div>
         <div class="swiper-button-next"></div>
-      </div>
+       </div>
     </section>
 
     <section class="content-section colonna-centrale" aria-labelledby="titolo-arrivare">
-  <h2 id="titolo-arrivare">Come arrivare</h2>
+     <h2 id="titolo-arrivare">Come arrivare</h2>
+     <div id="mappa-sedi" role="region" aria-label="Mappa delle tre sedi del festival Segnale a Torino" hidden></div>
+     <h3>Le sedi e i loro appuntamenti</h3>
+      <p id="stato-sedi" class="stato-eventi" role="status">Caricamento delle sedi…</p>
+     <div id="schede-sedi" class="sedi-grid"></div>
+    </section>
 
-  <iframe id="mappa-sedi"
-    title="Mappa delle tre sedi di riferimento per il festival Segnale a Torino"
-    src="https://umap.openstreetmap.fr/it/map/segnale-sedi-del-festival-immaginario_1479665?scaleControl=false&amp;miniMapControl=false&amp;scrollWheelZoom=false&amp;zoomControl=true&amp;editMode=disabled&amp;moreControl=true&amp;searchControl=null&amp;tilelayersControl=null&amp;embedControl=null&amp;datalayersControl=true&amp;onLoadPanel=none&amp;captionBar=false&amp;captionMenus=true#12/45.0465/7.6528"></iframe>
-
-  <p>
-    <a href="https://umap.openstreetmap.fr/it/map/segnale-sedi-del-festival-immaginario_1479665?scaleControl=false&amp;miniMapControl=false&amp;scrollWheelZoom=true&amp;zoomControl=true&amp;editMode=disabled&amp;moreControl=true&amp;searchControl=null&amp;tilelayersControl=null&amp;embedControl=null&amp;datalayersControl=true&amp;onLoadPanel=none&amp;captionBar=false&amp;captionMenus=true#12/45.0465/7.6528">Visualizza la mappa a schermo intero</a>
-  </p>
-
-  <h3>Indirizzi delle sedi</h3>
-  <ul class="venues">
-    <li>
-      <strong>Sede centrale:</strong> Corso Duca degli Abruzzi 24, Torino.
-      <a href="https://www.google.com/maps/dir/?api=1&amp;destination=Corso+Duca+degli+Abruzzi+24%2C+Torino">Indicazioni per la sede centrale</a>
-    </li>
-    <li>
-      <strong>Politecnico al Valentino:</strong> Viale Mattioli 39, Torino.
-      <a href="https://www.google.com/maps/dir/?api=1&amp;destination=Viale+Mattioli+39%2C+Torino">Indicazioni per il Politecnico al Valentino</a>
-    </li>
-    <li>
-      <strong>Sede di Mirafiori:</strong> Corso Luigi Settembrini 178, Torino.
-      <a href="https://www.google.com/maps/dir/?api=1&amp;destination=Corso+Luigi+Settembrini+178%2C+Torino">Indicazioni per la sede di Mirafiori</a>
-    </li>
-  </ul>
-</section>
-
-<section class="content-section" aria-labelledby="titolo-meteo">
-  <h2 id="titolo-meteo">Meteo a Torino adesso</h2>
-  <p>Questo è il meteo di oggi a Torino, non la previsione per le date del festival (12–13 giugno).</p>
-  <div id="meteo" aria-live="polite">
+    <section class="content-section" aria-labelledby="titolo-meteo">
+     <h2 id="titolo-meteo">Meteo a Torino adesso</h2>
+      <p>Questo è il meteo di oggi a Torino, non la previsione per le date del festival (12–13 giugno).</p>
+     <div id="meteo" aria-live="polite">
       <p class="stato-meteo" role="status">Caricamento del meteo…</p>
-  </div>
-  <p>Dati meteo: <a href="https://open-meteo.com/">Open-Meteo</a>, licenza <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
-</section>
+     </div>
+      <p>Dati meteo: <a href="https://open-meteo.com/">Open-Meteo</a>, licenza <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+    </section>
   
-<section class="content-section">
-      <p>Per orari e descrizioni completi consulta il <a href="programma.html">Programma</a>.</p>
+    <section class="content-section">
+     <p>Per orari e descrizioni completi consulta il <a href="programma.html">Programma</a>.</p>
     </section>
   </main>
 
-  <footer class="site-footer"><div class="container"><p>Segnale · Progetto didattico · Festival immaginario</p></div></footer>
+<footer class="site-footer"><div class="container"><p>Segnale · Progetto didattico · Festival immaginario</p></div></footer>
 
-  <script src="https://cdn.jsdelivr.net/npm/swiper@14.4.0/swiper-bundle.min.js"></script>
-  <script src="galleria.js"></script>
-  <script src="meteo.js"></script>
+ <script src="https://cdn.jsdelivr.net/npm/swiper@14.4.0/swiper-bundle.min.js"></script>
+ <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+ <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
+ <script src="galleria.js"></script>
+ <script src="meteo.js"></script>
 </body>
 </html>

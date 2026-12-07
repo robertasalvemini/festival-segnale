@@ -388,3 +388,30 @@ h3 {
 .notizie:empty {
   display: none;
 }
+
+/* Mappa Leaflet: l'altezza è già data dalla regola #mappa-sedi sopra */
+#mappa-sedi {
+  position: relative;
+  z-index: 0;
+  margin-bottom: 2rem;
+}
+
+#mappa-sedi[hidden],
+.luoghi-swiper[hidden] {
+  display: none;
+}
+
+
+/* Schede delle sedi */
+.sedi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 1.5rem;
+  margin-top: 1rem;
+}
+
+.sedi-eventi {
+  margin: 0;
+  padding-left: 1.25rem;
+  font-size: 0.875rem;
+}
